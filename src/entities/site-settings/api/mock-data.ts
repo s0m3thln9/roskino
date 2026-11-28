@@ -3,6 +3,7 @@ import type { SiteSettings } from '../model/schema';
 
 export const siteSettingsMock: Localized<SiteSettings> = {
   ru: {
+    showGallery: true,
     organization: {
       name: 'АО «РОСКИНО»',
       addressLines: ['АО «РОСКИНО»', '125009, Россия, Москва,', 'Калашный переулок 14'],
@@ -34,6 +35,7 @@ export const siteSettingsMock: Localized<SiteSettings> = {
     },
   },
   en: {
+    showGallery: true,
     organization: {
       name: 'ROSKINO JSC',
       addressLines: ['JSC ROSKINO', '14 Kalashny Ln, Moscow,', '125009, Russia'],
