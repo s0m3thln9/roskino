@@ -11,6 +11,7 @@ export const socialLinkSchema = z.object({
 });
 
 export const siteSettingsSchema = z.object({
+  showGallery: z.boolean().default(true),
   organization: z.object({
     name: z.string(),
     addressLines: z.array(z.string()),

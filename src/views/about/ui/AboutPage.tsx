@@ -7,6 +7,7 @@ import { getEvent } from '@/entities/event/server';
 import { getMedia } from '@/entities/media/server';
 import { mediaTypeSchema } from '@/entities/media';
 import { getProgramSummary } from '@/entities/program-event/server';
+import { getSiteSettings } from '@/entities/site-settings/server';
 import { withFallback } from '@/shared/api/server';
 import { featureFlags } from '@/shared/config/server';
 import { resolveLocale, type LocaleParams } from '@/shared/i18n/server';
@@ -38,12 +39,22 @@ export async function AboutPage({ params, searchParams }: AboutPageProps) {
 
   const emptyMedia = { years: [], year: mediaYear ?? 0, items: [] };
 
-  const [event, banners, program, photos, videos, t] = await Promise.all([
+  const galleryRequest = withFallback(getSiteSettings(locale), null).then(async (settings) => {
+    if (settings?.showGallery === false) return null;
+
+    const [photos, videos] = await Promise.all([
+      withFallback(getMedia(locale, 'photo', mediaYear), emptyMedia),
+      withFallback(getMedia(locale, 'video', mediaYear), emptyMedia),
+    ]);
+
+    return { photos, videos };
+  });
+
+  const [event, banners, program, gallery, t] = await Promise.all([
     withFallback(getEvent(locale), null),
     withFallback(getBanners(locale), []),
     withFallback(getProgramSummary(locale), null),
-    withFallback(getMedia(locale, 'photo', mediaYear), emptyMedia),
-    withFallback(getMedia(locale, 'video', mediaYear), emptyMedia),
+    galleryRequest,
     getTranslations('About'),
   ]);
 
@@ -82,37 +93,41 @@ export async function AboutPage({ params, searchParams }: AboutPageProps) {
 
         <BannerCarousel banners={banners} slideLabelPrefix={t('bannerSlide')} />
 
-        <section className="overflow-hidden bg-black pt-30 pb-15 md:pt-20 md:pb-20 lg:pt-37.5 lg:pb-25">
-          <div className="mx-auto flex max-w-page flex-col gap-28 page-gutter md:gap-25 lg:max-w-[calc(var(--container-wide)+6.25rem)] lg:gap-40">
-            {program && (
-              <ProgramSummary
-                summary={program}
-                title={t('programTitle')}
-                labels={{ previous: t('previous'), next: t('next'), register: t('register') }}
-              />
-            )}
+        {(program || gallery) && (
+          <section className="overflow-hidden bg-black pt-30 pb-15 md:pt-20 md:pb-20 lg:pt-37.5 lg:pb-25">
+            <div className="mx-auto flex max-w-page flex-col gap-28 page-gutter md:gap-25 lg:max-w-[calc(var(--container-wide)+6.25rem)] lg:gap-40">
+              {program && (
+                <ProgramSummary
+                  summary={program}
+                  title={t('programTitle')}
+                  labels={{ previous: t('previous'), next: t('next'), register: t('register') }}
+                />
+              )}
 
-            <Suspense fallback={null}>
-              <MediaGallery
-                key={photos.year}
-                title={t('galleryTitle')}
-                items={{ photo: photos.items, video: videos.items }}
-                years={photos.years}
-                year={photos.year}
-                initialType={mediaType}
-                showArchive={featureFlags.archive}
-                labels={{
-                  photo: t('photo'),
-                  video: t('video'),
-                  previous: t('previous'),
-                  next: t('next'),
-                  play: t('play'),
-                  empty: t('galleryEmpty'),
-                }}
-              />
-            </Suspense>
-          </div>
-        </section>
+              {gallery && (
+                <Suspense fallback={null}>
+                  <MediaGallery
+                    key={gallery.photos.year}
+                    title={t('galleryTitle')}
+                    items={{ photo: gallery.photos.items, video: gallery.videos.items }}
+                    years={gallery.photos.years}
+                    year={gallery.photos.year}
+                    initialType={mediaType}
+                    showArchive={featureFlags.archive}
+                    labels={{
+                      photo: t('photo'),
+                      video: t('video'),
+                      previous: t('previous'),
+                      next: t('next'),
+                      play: t('play'),
+                      empty: t('galleryEmpty'),
+                    }}
+                  />
+                </Suspense>
+              )}
+            </div>
+          </section>
+        )}
       </main>
     </>
   );
