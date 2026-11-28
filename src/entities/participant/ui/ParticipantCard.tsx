@@ -27,11 +27,7 @@ export function ParticipantCard({ participant, href, className }: ParticipantCar
             width={participant.logo.width ?? 140}
             height={participant.logo.height ?? 140}
             unoptimized={!participant.logo.width || participant.logo.url.endsWith('.svg')}
-            style={{
-              width: participant.logo.width ?? 'auto',
-              height: participant.logo.height ?? 'auto',
-            }}
-            className="max-w-none shrink-0 object-contain"
+            className="h-auto max-h-full w-auto max-w-full object-contain"
           />
         ) : (
           <Icon name="company-logo-placeholder" className="size-35" />
