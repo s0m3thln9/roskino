@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import type { Banner } from '@/entities/banner';
+import { MEDIA_QUERIES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
 import { AdaptiveImage, SlideIndicator } from '@/shared/ui';
@@ -12,54 +13,133 @@ type BannerCarouselProps = {
   className?: string;
 };
 
+const MIN_SWIPE_DISTANCE = 45;
+
 export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerCarouselProps) {
   const [active, setActive] = useState(0);
+  const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+
+  const activeIndex = banners[active] ? active : 0;
+
   if (banners.length === 0) return null;
 
-  const banner = banners[active] ?? banners[0]!;
-  const isExternal = banner.href.startsWith('http');
   const getLabel = (index: number) => `${slideLabelPrefix} ${index + 1}`;
 
-  const content = (
-    <AdaptiveImage
-      key={banner.id}
-      image={banner.image}
-      alt={banner.image.alt || banner.title}
-      fill
-      sizes="100vw"
-      loading={active === 0 ? 'eager' : undefined}
-      fetchPriority={active === 0 ? 'high' : undefined}
-      className="relative! block h-auto! w-full"
-    />
-  );
+  function startSwipe(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary) return;
+    suppressClick.current = false;
+    if (
+      event.pointerType === 'touch' &&
+      banners.length > 1 &&
+      !window.matchMedia(MEDIA_QUERIES.md).matches
+    ) {
+      swipeStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  }
+
+  function endSwipe(event: PointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    if (start?.id !== event.pointerId) return;
+    swipeStart.current = null;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < MIN_SWIPE_DISTANCE || Math.abs(dx) <= Math.abs(dy)) return;
+
+    suppressClick.current = true;
+    const direction = dx < 0 ? 1 : -1;
+    setActive((index) => {
+      const current = banners[index] ? index : 0;
+      return (current + direction + banners.length) % banners.length;
+    });
+  }
+
+  function preventSwipeClick(event: MouseEvent<HTMLDivElement>) {
+    if (!suppressClick.current || event.detail === 0) return;
+    suppressClick.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
   return (
-    <section className={cn('relative w-full overflow-hidden', className)}>
-      {isExternal ? (
-        <a
-          href={banner.href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={banner.title}
-          className="block"
-        >
-          {content}
-        </a>
-      ) : (
-        <Link href={banner.href} aria-label={banner.title} className="block">
-          {content}
-        </Link>
-      )}
+    <section className={cn('relative isolate w-full overflow-hidden', className)}>
+      <div
+        className="touch-pan-y touch-pinch-zoom bg-[#141414] md:touch-auto"
+        onPointerDown={startSwipe}
+        onPointerUp={endSwipe}
+        onPointerCancel={(event) => {
+          if (swipeStart.current?.id === event.pointerId) swipeStart.current = null;
+        }}
+        onClickCapture={preventSwipeClick}
+      >
+        {banners.map((banner, index) => {
+          const isActive = index === activeIndex;
+          const { image } = banner;
+          const mobile = image.mobile ?? image;
+          const desktopRatio =
+            image.width && image.height ? `${image.width} / ${image.height}` : '16 / 9';
+          const mobileRatio =
+            mobile.width && mobile.height ? `${mobile.width} / ${mobile.height}` : desktopRatio;
+
+          const content = (
+            <AdaptiveImage
+              image={image}
+              alt={image.alt || banner.title}
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority={index === 0 ? 'high' : 'low'}
+              style={
+                {
+                  '--banner-ratio': desktopRatio,
+                  '--banner-mobile-ratio': mobileRatio,
+                } as CSSProperties
+              }
+              className="relative! block aspect-[auto_var(--banner-mobile-ratio)] h-auto! w-full md:aspect-[auto_var(--banner-ratio)]"
+            />
+          );
+
+          return (
+            <div
+              key={banner.id}
+              inert={!isActive}
+              className={cn(
+                'motion-safe:transition-opacity motion-safe:duration-300',
+                isActive
+                  ? 'relative z-1 opacity-100'
+                  : 'pointer-events-none absolute inset-x-0 top-0 opacity-0 motion-safe:delay-150',
+              )}
+            >
+              {banner.href.startsWith('http') ? (
+                <a
+                  href={banner.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={banner.title}
+                  className="block"
+                >
+                  {content}
+                </a>
+              ) : (
+                <Link href={banner.href} aria-label={banner.title} className="block">
+                  {content}
+                </Link>
+              )}
+            </div>
+          );
+        })}
+      </div>
       <SlideIndicator
         count={banners.length}
-        activeIndex={active}
+        activeIndex={activeIndex}
         onSelect={setActive}
         getLabel={getLabel}
         className="absolute right-10 bottom-10 max-md:hidden lg:right-[163px]"
       />
       <SlideIndicator
         count={banners.length}
-        activeIndex={active}
+        activeIndex={activeIndex}
         onSelect={setActive}
         getLabel={getLabel}
         orientation="horizontal"
