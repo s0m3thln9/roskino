@@ -13,11 +13,19 @@ type BannerCarouselProps = {
   className?: string;
 };
 
-const MIN_SWIPE_DISTANCE = 45;
+const SWIPE_INTENT_DISTANCE = 8;
+const MIN_SWIPE_DISTANCE = 24;
+
+type Swipe = {
+  id: number;
+  x: number;
+  y: number;
+  horizontal: boolean;
+};
 
 export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerCarouselProps) {
   const [active, setActive] = useState(0);
-  const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swipe = useRef<Swipe | null>(null);
   const suppressClick = useRef(false);
 
   const activeIndex = banners[active] ? active : 0;
@@ -26,7 +34,8 @@ export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerC
 
   const getLabel = (index: number) => `${slideLabelPrefix} ${index + 1}`;
 
-  function startSwipe(event: PointerEvent<HTMLDivElement>) {
+  function startSwipe(event: PointerEvent<HTMLElement>) {
+    swipe.current = null;
     if (!event.isPrimary) return;
     suppressClick.current = false;
     if (
@@ -34,18 +43,42 @@ export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerC
       banners.length > 1 &&
       !window.matchMedia(MEDIA_QUERIES.md).matches
     ) {
-      swipeStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      swipe.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        horizontal: false,
+      };
     }
   }
 
-  function endSwipe(event: PointerEvent<HTMLDivElement>) {
-    const start = swipeStart.current;
+  function trackSwipe(event: PointerEvent<HTMLElement>) {
+    const start = swipe.current;
+    if (start?.id !== event.pointerId || start.horizontal) return;
+
+    const horizontal = Math.abs(event.clientX - start.x);
+    const vertical = Math.abs(event.clientY - start.y);
+    if (Math.max(horizontal, vertical) < SWIPE_INTENT_DISTANCE || horizontal === vertical) return;
+
+    if (vertical > horizontal) {
+      swipe.current = null;
+      return;
+    }
+
+    start.horizontal = true;
+    suppressClick.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function endSwipe(event: PointerEvent<HTMLElement>) {
+    const start = swipe.current;
     if (start?.id !== event.pointerId) return;
-    swipeStart.current = null;
+    swipe.current = null;
 
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    if (Math.abs(dx) < MIN_SWIPE_DISTANCE || Math.abs(dx) <= Math.abs(dy)) return;
+    if (Math.abs(dx) < MIN_SWIPE_DISTANCE) return;
+    if (!start.horizontal && Math.abs(dx) <= Math.abs(dy)) return;
 
     suppressClick.current = true;
     const direction = dx < 0 ? 1 : -1;
@@ -55,7 +88,7 @@ export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerC
     });
   }
 
-  function preventSwipeClick(event: MouseEvent<HTMLDivElement>) {
+  function preventSwipeClick(event: MouseEvent<HTMLElement>) {
     if (!suppressClick.current || event.detail === 0) return;
     suppressClick.current = false;
     event.preventDefault();
@@ -63,16 +96,20 @@ export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerC
   }
 
   return (
-    <section className={cn('relative isolate w-full overflow-hidden', className)}>
-      <div
-        className="touch-pan-y touch-pinch-zoom bg-[#141414] md:touch-auto"
-        onPointerDown={startSwipe}
-        onPointerUp={endSwipe}
-        onPointerCancel={(event) => {
-          if (swipeStart.current?.id === event.pointerId) swipeStart.current = null;
-        }}
-        onClickCapture={preventSwipeClick}
-      >
+    <section
+      className={cn(
+        'relative isolate w-full touch-pan-y touch-pinch-zoom overflow-hidden md:touch-auto',
+        className,
+      )}
+      onPointerDown={startSwipe}
+      onPointerMove={trackSwipe}
+      onPointerUp={endSwipe}
+      onPointerCancel={(event) => {
+        if (swipe.current?.id === event.pointerId) swipe.current = null;
+      }}
+      onClickCapture={preventSwipeClick}
+    >
+      <div className="bg-[#141414]">
         {banners.map((banner, index) => {
           const isActive = index === activeIndex;
           const { image } = banner;
