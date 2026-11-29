@@ -6,6 +6,11 @@ import { FilterGroup, FilterOption, FilterPanel, type FilterPanelLabels } from '
 
 export const PARTICIPANT_FILTER_KEYS = ['origin', 'contentType', 'genre'] as const;
 
+const CATEGORY_LABELS = new Map([
+  ['russian', 'Seller'],
+  ['international', 'Buyer'],
+]);
+
 type GroupLabels = { origin: string; contentType: string; genre: string };
 
 type ParticipantsFilterProps = {
@@ -24,7 +29,11 @@ export function ParticipantsFilter({ filters, labels, className }: ParticipantsF
   const origin = url.values('origin')[0] ?? null;
   const contentTypes = url.values('contentType');
   const genres = url.values('genre');
-  const originLabel = filters.origins.find((option) => option.value === origin)?.label;
+  const originOptions = filters.origins.map(({ value, label }) => ({
+    value,
+    label: CATEGORY_LABELS.get(value) ?? label,
+  }));
+  const originLabel = originOptions.find((option) => option.value === origin)?.label;
 
   return (
     <FilterPanel
@@ -50,7 +59,7 @@ export function ParticipantsFilter({ filters, labels, className }: ParticipantsF
       className={className}
     >
       <FilterGroup legend={labels.origin} shortLegend={labels.shortLegends.origin}>
-        {filters.origins.map((option) => (
+        {originOptions.map((option) => (
           <FilterOption
             key={option.value}
             type="radio"
