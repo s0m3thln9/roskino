@@ -71,7 +71,9 @@ export function ProgramRow({
           <span className="mt-1 typo-text-8 [overflow-wrap:anywhere] whitespace-pre-line md:mt-0">
             {event.topic?.trim() || event.title}
           </span>
-          <span className="typo-text-4 text-dark-grey md:typo-text-3">{categoryLabel}</span>
+          {event.showCategoryLabel !== false && (
+            <span className="typo-text-4 text-dark-grey md:typo-text-3">{categoryLabel}</span>
+          )}
         </span>
       )}
     </span>
