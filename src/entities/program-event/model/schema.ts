@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { localeSchema, personSchema } from '@/shared/api';
+import { imageSchema, localeSchema, personSchema } from '@/shared/api';
 import { projectPreviewSchema } from '@/entities/project/@x/program-event';
 
 export const PROGRAM_CATEGORIES = [
@@ -70,6 +70,15 @@ export const programProjectSchema = projectPreviewSchema.extend({
 });
 
 export const programEventSchema = programEventPreviewSchema.extend({
+  companies: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: z.string().trim().min(1),
+        logo: imageSchema.nullable().default(null),
+      }),
+    )
+    .default([]),
   participants: z.array(personSchema).default([]),
   moderators: z.array(personSchema).default([]),
   projects: z.array(programProjectSchema).default([]),

@@ -111,6 +111,11 @@ export function ProgramBoard({ labels, className }: { labels: ProgramLabels; cla
   const filtersQuery = useGetFiltersQuery();
   const expandedQuery = useGetProgramEventQuery(expandedId ?? '', { skip: !expandedId });
   const expandedEvent = expandedQuery.data?.id === expandedId ? expandedQuery.data : undefined;
+  const hasExpandedPeople =
+    expandedEvent &&
+    (expandedEvent.companies.length > 0 ||
+      expandedEvent.participants.length > 0 ||
+      expandedEvent.moderators.length > 0);
 
   const contentTypeLabels = toLabelMap(filtersQuery.data?.contentTypes ?? []);
   const genreLabels = toLabelMap(filtersQuery.data?.genres ?? []);
@@ -194,9 +199,9 @@ export function ProgramBoard({ labels, className }: { labels: ProgramLabels; cla
               expanded={expandedId === event.id}
               variant={
                 expandedEvent?.id === event.id
-                  ? expandedEvent.projects.length > 0
-                    ? 'projects'
-                    : 'people'
+                  ? hasExpandedPeople || expandedEvent.projects.length === 0
+                    ? 'people'
+                    : 'projects'
                   : undefined
               }
               categoryLabel={labels.categories[event.category]}
