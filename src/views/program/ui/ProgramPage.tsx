@@ -52,6 +52,9 @@ async function buildLabels(): Promise<ProgramLabels> {
       business: t('programCategories.business'),
       'public-talk': t('programCategories.public-talk'),
       break: t('programCategories.break'),
+      'cultural-program': t('programCategories.cultural-program'),
+      'line-up': t('programCategories.line-up'),
+      other: t('programCategories.other'),
     },
   };
 }
