@@ -12,6 +12,12 @@ export const PROGRAM_CATEGORIES = [
   'break',
 ] as const;
 export const programCategorySchema = z.enum(PROGRAM_CATEGORIES);
+const closedProgramCategorySchema = z.enum([
+  ...PROGRAM_CATEGORIES,
+  'cultural-program',
+  'line-up',
+  'other',
+]);
 
 export const programSummaryEventSchema = z
   .object({
@@ -54,7 +60,7 @@ export const programEventPreviewSchema = z.object({
   location: z.string(),
   room: z.string().nullable().default(null),
   place: z.string().nullable().default(null),
-  category: programCategorySchema,
+  category: closedProgramCategorySchema,
   topic: z.string().nullable().default(null),
   hasDetails: z.boolean(),
 });
@@ -91,6 +97,7 @@ export const getProgramEventParamsSchema = z.object({ id: z.string().min(1) });
 export const getProgramSummaryParamsSchema = z.object({ lang: localeSchema });
 
 export type ProgramCategory = z.infer<typeof programCategorySchema>;
+export type ClosedProgramCategory = z.infer<typeof closedProgramCategorySchema>;
 export type ProgramSummary = z.infer<typeof programSummarySchema>;
 export type ProgramSummaryEvent = z.infer<typeof programSummaryEventSchema>;
 export type ProgramEventPreview = z.infer<typeof programEventPreviewSchema>;

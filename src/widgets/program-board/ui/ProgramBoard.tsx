@@ -4,7 +4,7 @@ import { useState } from 'react';
 import {
   ProgramEventDetails,
   ProgramRow,
-  type ProgramCategory,
+  type ClosedProgramCategory,
   toProgramParams,
   useGetProgramEventQuery,
   useGetProgramQuery,
@@ -61,7 +61,7 @@ export type ProgramLabels = FilterGroupLabels & {
   moderators: string;
   description: string;
   minutes: string;
-  categories: Record<ProgramCategory, string>;
+  categories: Record<ClosedProgramCategory, string>;
 };
 
 const FILTER_KEYS = ['date', 'location', 'room'] as const;
