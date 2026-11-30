@@ -16,6 +16,7 @@ export {
   programEventPreviewSchema,
   programEventSchema,
   programSummarySchema,
+  type ClosedProgramCategory,
   type GetProgramParams,
   type ProgramCategory,
   type ProgramEvent,
