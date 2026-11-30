@@ -61,6 +61,7 @@ export const programEventPreviewSchema = z.object({
   room: z.string().nullable().default(null),
   place: z.string().nullable().default(null),
   category: closedProgramCategorySchema,
+  showCategoryLabel: z.boolean().optional(),
   topic: z.string().nullable().default(null),
   hasDetails: z.boolean(),
 });
