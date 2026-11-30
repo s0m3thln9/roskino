@@ -69,11 +69,18 @@ export function ProgramEventDetails({
 }: ProgramEventDetailsProps) {
   const hasParticipants = event.companies.length > 0 || event.participants.length > 0;
   const hasModerators = event.moderators.length > 0;
+  const hasTopic = Boolean(event.topic?.trim());
+  const hasTextOrPeople = hasTopic || hasParticipants || hasModerators;
 
   return (
     <div className={className}>
-      {(hasParticipants || hasModerators) && (
+      {hasTextOrPeople && (
         <div className="flex flex-col gap-15 px-10 pt-5 pb-15 text-black md:gap-12 md:pb-12">
+          {hasTopic && (
+            <p className="typo-text-4 [overflow-wrap:anywhere] whitespace-pre-line">
+              {event.topic}
+            </p>
+          )}
           {hasParticipants && (
             <section className="flex flex-col gap-8">
               <h4 className="typo-button">{labels.participants}</h4>
@@ -96,12 +103,7 @@ export function ProgramEventDetails({
         </div>
       )}
       {event.projects.length > 0 && (
-        <ul
-          className={cn(
-            'flex flex-col gap-1 md:gap-2.5',
-            !hasParticipants && !hasModerators && 'mt-8 md:mt-10',
-          )}
-        >
+        <ul className={cn('flex flex-col gap-1 md:gap-2.5', !hasTextOrPeople && 'mt-8 md:mt-10')}>
           {event.projects.map((project) => (
             <li key={project.id} className="contents">
               <ProgramProjectCard
