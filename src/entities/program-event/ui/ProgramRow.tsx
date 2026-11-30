@@ -63,13 +63,13 @@ export function ProgramRow({
       </span>
       {isBreak ? (
         <span className="flex flex-col gap-1 typo-text-5 md:gap-0">
-          <span>{event.title}</span>
+          <span className="[overflow-wrap:anywhere] whitespace-pre-line">{event.title}</span>
           {event.place && <span className="max-md:leading-8">{event.place}</span>}
         </span>
       ) : (
         <span className="flex flex-col">
           <span className="mt-1 typo-text-8 [overflow-wrap:anywhere] whitespace-pre-line md:mt-0">
-            {event.topic?.trim() || event.title}
+            {event.title}
           </span>
           {event.showCategoryLabel !== false && (
             <span className="typo-text-4 text-dark-grey md:typo-text-3">{categoryLabel}</span>

@@ -88,7 +88,11 @@ export function ProgramSummary({ summary, title, labels, className }: ProgramSum
   const roomItems = day.rooms.map((room) =>
     room.events.map((event, index) => {
       const previousEnd = index === 0 ? dayStart : Date.parse(room.events[index - 1]!.endsAt);
-      return { event, hasGap: Date.parse(event.startsAt) - previousEnd > SCHEDULE_GAP_MS };
+      return {
+        event,
+        topic: event.title.includes('\n') ? null : event.topic,
+        hasGap: Date.parse(event.startsAt) - previousEnd > SCHEDULE_GAP_MS,
+      };
     }),
   );
 
@@ -175,7 +179,7 @@ export function ProgramSummary({ summary, title, labels, className }: ProgramSum
                 </h3>
               </div>
               <ul className="flex flex-col">
-                {roomItems[roomIndex]!.map(({ event, hasGap }, index) => (
+                {roomItems[roomIndex]!.map(({ event, topic, hasGap }, index) => (
                   <li
                     key={event.id}
                     className={cn('flex flex-col', index > 0 && !hasGap && 'pt-7.5')}
@@ -187,27 +191,26 @@ export function ProgramSummary({ summary, title, labels, className }: ProgramSum
                       <div
                         className={cn(
                           'flex flex-col gap-1 border-l-10 py-3 pl-7.5',
-                          event.topic && 'gap-2 py-4 pr-5',
+                          topic && 'gap-2 py-4 pr-5',
                           PROGRAM_CATEGORY_BORDER[event.category],
                         )}
                       >
-                        <span
-                          className={cn(
-                            'typo-text-2',
-                            event.topic ? 'text-white' : 'text-white/50',
-                          )}
-                        >
+                        <span className={cn('typo-text-2', topic ? 'text-white' : 'text-white/50')}>
                           {formatTime(event.startsAt)} - {formatTime(event.endsAt)}
                         </span>
-                        {event.topic ? (
+                        {topic ? (
                           <span className="flex flex-col gap-1 font-sans tracking-normal">
-                            <span className="typo-text-8 text-white">{event.topic}</span>
+                            <span className="typo-text-8 [overflow-wrap:anywhere] whitespace-pre-line text-white">
+                              {topic}
+                            </span>
                             <span className="typo-text-3 text-[#ffffffbf]">
                               {t(event.category)}
                             </span>
                           </span>
                         ) : (
-                          <span className="typo-text-5">{event.title}</span>
+                          <span className="typo-text-5 [overflow-wrap:anywhere] whitespace-pre-line">
+                            {event.title}
+                          </span>
                         )}
                       </div>
                       {event.registrationUrl && (
