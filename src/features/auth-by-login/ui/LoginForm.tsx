@@ -12,10 +12,10 @@ type LoginFormProps = {
   labels: AuthLabels;
   onSuccess: (name: string) => void;
   onCancel: () => void;
-  onForgot: () => void;
+  onForgot?: () => void;
 };
 
-export function LoginForm({ titleId, labels, onSuccess, onCancel }: LoginFormProps) {
+export function LoginForm({ titleId, labels, onSuccess, onCancel, onForgot }: LoginFormProps) {
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [submit, { isLoading, isError, reset }] = useLoginMutation();
@@ -85,13 +85,15 @@ export function LoginForm({ titleId, labels, onSuccess, onCancel }: LoginFormPro
         </Button>
       </div>
 
-      {/* <button
-        type="button"
-        onClick={onForgot}
-        className="mt-8 self-center text-base underline decoration-from-font underline-offset-2 hover:opacity-70 md:mt-9 md:text-sm"
-      >
-        {labels.forgot}
-      </button> */}
+      {onForgot && (
+        <button
+          type="button"
+          onClick={onForgot}
+          className="mt-8 self-center text-base underline decoration-from-font underline-offset-2 hover:opacity-70 md:mt-9 md:text-sm"
+        >
+          {labels.forgot}
+        </button>
+      )}
     </form>
   );
 }
