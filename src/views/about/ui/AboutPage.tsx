@@ -11,6 +11,7 @@ import { getSiteSettings } from '@/entities/site-settings/server';
 import { withFallback } from '@/shared/api/server';
 import { featureFlags } from '@/shared/config/server';
 import { resolveLocale, type LocaleParams } from '@/shared/i18n/server';
+import type { Localized } from '@/shared/lib';
 import { BannerCarousel } from '@/widgets/banner-carousel';
 import { Header } from '@/widgets/header';
 import { KeyVisual } from '@/widgets/key-visual';
@@ -22,12 +23,24 @@ type AboutPageProps = {
   searchParams: Promise<{ media?: string; year?: string }>;
 };
 
+const homepageMetadata: Localized<Metadata> = {
+  ru: {
+    title: { absolute: 'Российский международный кинорынок 2026 в Москве' },
+    description:
+      'Кинорынок РОСКИНО пройдёт в Москве 1–3 декабря 2026 года. В программе — показы фильмов, сериалов и анимации, презентации проектов и встречи с международными байерами.',
+  },
+  en: {
+    title: { absolute: 'Russian International Content Market 2026 in Moscow' },
+    description:
+      'The ROSKINO film market will take place in Moscow on December 1–3, 2026. The program features screenings of films, TV series and animation, project presentations, and meetings with international buyers.',
+  },
+};
+
 export async function generateAboutMetadata({
   params,
 }: Pick<AboutPageProps, 'params'>): Promise<Metadata> {
   const locale = await resolveLocale(params);
-  const event = await withFallback(getEvent(locale), null);
-  return event ? { title: event.title } : {};
+  return homepageMetadata[locale];
 }
 
 export async function AboutPage({ params, searchParams }: AboutPageProps) {
