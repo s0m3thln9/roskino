@@ -35,8 +35,8 @@ export function BannerCarousel({ banners, slideLabelPrefix, className }: BannerC
   const getLabel = (index: number) => `${slideLabelPrefix} ${index + 1}`;
 
   function startSwipe(event: PointerEvent<HTMLElement>) {
-    swipe.current = null;
     if (!event.isPrimary) return;
+    swipe.current = null;
     suppressClick.current = false;
     if (
       event.pointerType === 'touch' &&
