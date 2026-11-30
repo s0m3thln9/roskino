@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import { useState } from 'react';
 import type { Person as PersonData } from '@/shared/api';
 import { cn } from '@/shared/lib';
 import { Person } from '@/shared/ui';
@@ -19,23 +21,42 @@ type ProgramEventDetailsProps = {
   className?: string;
 };
 
-function PeopleSection({ title, people }: { title: string; people: PersonData[] }) {
+function CompanyLogo({ company }: { company: ProgramEvent['companies'][number] }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const logo = company.logo;
+
   return (
-    <section className="flex flex-col gap-8">
-      <h4 className="typo-button">{title}</h4>
-      <ul className="grid gap-x-10 gap-y-10 md:grid-cols-2 md:gap-y-12">
-        {people.map((person) => (
-          <li key={person.email ?? person.name}>
-            <Person
-              name={person.name}
-              position={person.position}
-              email={person.email}
-              photoUrl={person.photo?.url}
-            />
-          </li>
-        ))}
-      </ul>
-    </section>
+    <li className="relative flex h-24 min-w-0 items-center justify-center text-center md:h-35">
+      {logo && logo.url !== failedUrl ? (
+        <Image
+          src={logo.url}
+          alt={logo.alt || company.name}
+          fill
+          unoptimized
+          className="object-contain"
+          onError={() => setFailedUrl(logo.url)}
+        />
+      ) : (
+        <span className="typo-text-4 [overflow-wrap:anywhere]">{company.name}</span>
+      )}
+    </li>
+  );
+}
+
+function PeopleList({ people }: { people: PersonData[] }) {
+  return (
+    <ul className="grid gap-x-10 gap-y-10 md:grid-cols-2 md:gap-y-12">
+      {people.map((person) => (
+        <li key={person.email ?? person.name}>
+          <Person
+            name={person.name}
+            position={person.position}
+            email={person.email}
+            photoUrl={person.photo?.url}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -46,35 +67,52 @@ export function ProgramEventDetails({
   genreLabels,
   className,
 }: ProgramEventDetailsProps) {
-  if (event.projects.length > 0) {
-    return (
-      <ul className={cn('mt-8 flex flex-col gap-1 md:mt-10 md:gap-2.5', className)}>
-        {event.projects.map((project) => (
-          <li key={project.id} className="contents">
-            <ProgramProjectCard
-              project={project}
-              contentTypeLabel={contentTypeLabels[project.contentType] ?? ''}
-              genreLabels={project.genres.map((genre) => genreLabels[genre] ?? genre)}
-              labels={{ description: labels.description, minutes: labels.minutes }}
-            />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  const hasParticipants = event.companies.length > 0 || event.participants.length > 0;
+  const hasModerators = event.moderators.length > 0;
 
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-15 pt-5 pr-10 pb-15 pl-10 text-black md:gap-12 md:pb-12',
-        className,
+    <div className={className}>
+      {(hasParticipants || hasModerators) && (
+        <div className="flex flex-col gap-15 px-10 pt-5 pb-15 text-black md:gap-12 md:pb-12">
+          {hasParticipants && (
+            <section className="flex flex-col gap-8">
+              <h4 className="typo-button">{labels.participants}</h4>
+              {event.companies.length > 0 && (
+                <ul className="grid max-w-[840px] grid-cols-2 gap-5 md:grid-cols-3 md:gap-8">
+                  {event.companies.map((company) => (
+                    <CompanyLogo key={company.id} company={company} />
+                  ))}
+                </ul>
+              )}
+              {event.participants.length > 0 && <PeopleList people={event.participants} />}
+            </section>
+          )}
+          {hasModerators && (
+            <section className="flex flex-col gap-8">
+              <h4 className="typo-button">{labels.moderators}</h4>
+              <PeopleList people={event.moderators} />
+            </section>
+          )}
+        </div>
       )}
-    >
-      {event.participants.length > 0 && (
-        <PeopleSection title={labels.participants} people={event.participants} />
-      )}
-      {event.moderators.length > 0 && (
-        <PeopleSection title={labels.moderators} people={event.moderators} />
+      {event.projects.length > 0 && (
+        <ul
+          className={cn(
+            'flex flex-col gap-1 md:gap-2.5',
+            !hasParticipants && !hasModerators && 'mt-8 md:mt-10',
+          )}
+        >
+          {event.projects.map((project) => (
+            <li key={project.id} className="contents">
+              <ProgramProjectCard
+                project={project}
+                contentTypeLabel={contentTypeLabels[project.contentType] ?? ''}
+                genreLabels={project.genres.map((genre) => genreLabels[genre] ?? genre)}
+                labels={{ description: labels.description, minutes: labels.minutes }}
+              />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
