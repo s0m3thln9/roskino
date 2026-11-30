@@ -8,6 +8,8 @@ import type { AuthLabels } from '../model/labels';
 import { LoginForm } from './LoginForm';
 import { RecoverAccessForm } from './RecoverAccessForm';
 
+const SHOW_PASSWORD_RECOVERY = false;
+
 type Step =
   { type: 'login' } | { type: 'recover' } | { type: 'welcome'; name: string } | { type: 'sent' };
 
@@ -60,7 +62,7 @@ export function AuthDialog({ open, labels, onClose, onAuthenticated }: AuthDialo
           labels={labels}
           onSuccess={(name) => setStep({ type: 'welcome', name })}
           onCancel={handleClose}
-          onForgot={() => setStep({ type: 'recover' })}
+          onForgot={SHOW_PASSWORD_RECOVERY ? () => setStep({ type: 'recover' }) : undefined}
         />
       )}
 
