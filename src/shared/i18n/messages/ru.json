@@ -121,7 +121,10 @@
       "pitching": "Pitching of projects",
       "business": "Business meetings",
       "public-talk": "Public talk",
-      "break": "Break"
+      "break": "Break",
+      "cultural-program": "Cultural program",
+      "line-up": "Line-Up",
+      "other": "Other category"
     },
     "emptyProgram": "No events found",
     "emptyProjects": "No project found",
