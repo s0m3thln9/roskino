@@ -6,6 +6,7 @@ import '../mocks';
 import { AppProviders } from '../providers';
 import { fontVariables } from '../styles/fonts';
 import '../styles/globals.css';
+import { YandexMetrika } from './YandexMetrika';
 
 type RootLayoutProps = {
   children: ReactNode;
@@ -31,6 +32,7 @@ export async function RootLayout({ children, params }: RootLayoutProps) {
   return (
     <html lang={locale} className={fontVariables}>
       <body className="flex min-h-dvh flex-col antialiased">
+        <YandexMetrika />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

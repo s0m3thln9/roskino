@@ -52,6 +52,7 @@ export function AuthDialog({ open, labels, onClose, onAuthenticated }: AuthDialo
       closeLabel={labels.close}
       labelledBy={titleId}
       className={cn(
+        'ym-hide-content',
         (step.type === 'login' || step.type === 'recover') && 'flex flex-col',
         step.type === 'recover' && 'md:min-h-170',
       )}
