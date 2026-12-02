@@ -21,6 +21,13 @@ export const mediaMock: MediaItem[] = [
   photo('p-3', 2026, '/mocks/media/banner-1.jpg', 1400, 1022, 'Кадр из фильма'),
   photo('p-4', 2026, '/mocks/media/news-1.jpg', 853, 1280, 'Презентация проектов'),
   photo('p-5', 2026, '/mocks/media/poster-1.jpg', 700, 990, 'Постер проекта'),
+  photo('p-8', 2026, '/mocks/media/gallery-2.png', 1600, 900, 'Съёмочная площадка'),
+  photo('p-9', 2026, '/mocks/media/gallery-1.jpg', 862, 1280, 'Гости кинорынка'),
+  photo('p-10', 2026, '/mocks/media/banner-1.jpg', 1400, 1022, 'Кадр из фильма'),
+  photo('p-11', 2026, '/mocks/media/news-1.jpg', 853, 1280, 'Презентация проектов'),
+  photo('p-12', 2026, '/mocks/media/poster-1.jpg', 700, 990, 'Постер проекта'),
+  photo('p-13', 2026, '/mocks/media/gallery-2.png', 1600, 900, 'Съёмочная площадка'),
+  photo('p-14', 2026, '/mocks/media/gallery-1.jpg', 862, 1280, 'Гости кинорынка'),
   photo('p-6', 2025, '/mocks/media/banner-1.jpg', 1400, 1022, 'Кинорынок 2025'),
   photo('p-7', 2025, '/mocks/media/gallery-2.png', 1600, 900, 'Кинорынок 2025'),
   {
