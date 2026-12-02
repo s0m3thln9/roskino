@@ -26,6 +26,8 @@ type MediaGalleryProps = {
   className?: string;
 };
 
+const MAX_THUMBNAILS = 5;
+
 export function MediaGallery({
   title,
   items,
@@ -46,14 +48,18 @@ export function MediaGallery({
     return query ? `${pathname}?${query}` : pathname;
   };
   const [type, setType] = useState(initialType);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const typeItems = items[type];
-  const active = typeItems[activeIndex] ?? typeItems[0];
-  const next = typeItems[activeIndex + 1];
+  const activeIndex = typeItems[selectedIndex] ? selectedIndex : 0;
+  const thumbnailStart = Math.max(
+    0,
+    Math.min(activeIndex - Math.floor(MAX_THUMBNAILS / 2), typeItems.length - MAX_THUMBNAILS),
+  );
+  const thumbnails = typeItems.slice(thumbnailStart, thumbnailStart + MAX_THUMBNAILS);
   const selectType = (value: MediaType) => {
     setType(value);
-    setActiveIndex(0);
+    setSelectedIndex(0);
     setPlayingId(null);
     const url = new URL(window.location.href);
     url.searchParams.set('media', value);
@@ -123,7 +129,7 @@ export function MediaGallery({
         )}
       </div>
 
-      {active && (
+      {typeItems.length > 0 && (
         <ul className="-mx-5 flex snap-x snap-mandatory [scrollbar-width:none] gap-1 overflow-x-auto md:hidden">
           {typeItems.map((item) => (
             <li
@@ -163,62 +169,65 @@ export function MediaGallery({
         </ul>
       )}
 
-      {!active ? (
+      {typeItems.length === 0 ? (
         <p className="typo-text-3 text-white/50">{labels.empty}</p>
       ) : (
         <div className="relative left-1/2 mb-13 w-screen -translate-x-1/2 max-md:hidden">
-          <div className="flex gap-2">
-            <div className="relative aspect-[1277/682] w-[88.7%] shrink-0 overflow-hidden bg-black">
-              {active.type === 'video' ? (
-                playingId === active.id ? (
-                  <Video
-                    key={active.id}
-                    video={active.video}
-                    controls
-                    autoPlay
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <>
-                    {active.video.poster && (
-                      <Image
-                        src={active.video.poster.url}
-                        alt={active.video.poster.alt}
-                        fill
-                        sizes="90vw"
-                        className="object-cover"
+          <div className="relative overflow-clip [--slide-gap:0.5rem] [--slide-width:88.7%]">
+            <div
+              key={type}
+              className="flex gap-(--slide-gap) motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+              style={{
+                transform: `translateX(calc(-${activeIndex} * (var(--slide-width) + var(--slide-gap))))`,
+              }}
+            >
+              {typeItems.map((item, index) => {
+                const isActive = index === activeIndex;
+                const isActiveVideo = isActive && item.type === 'video';
+                const poster = isActiveVideo ? item.video.poster : item.image;
+
+                return (
+                  <div
+                    key={item.id}
+                    inert={!isActive}
+                    className="relative aspect-[1277/682] w-(--slide-width) shrink-0 overflow-hidden bg-black"
+                  >
+                    {isActiveVideo && playingId === item.id ? (
+                      <Video
+                        video={item.video}
+                        controls
+                        autoPlay
+                        className="size-full object-cover"
                       />
+                    ) : (
+                      <>
+                        {poster && (
+                          <Image
+                            src={poster.url}
+                            alt={isActive ? poster.alt : ''}
+                            fill
+                            sizes="90vw"
+                            className="object-cover"
+                          />
+                        )}
+                        {isActiveVideo && (
+                          <span className="absolute inset-0 flex items-center justify-center">
+                            <PlayButton label={labels.play} onClick={() => setPlayingId(item.id)} />
+                          </span>
+                        )}
+                      </>
                     )}
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <PlayButton label={labels.play} onClick={() => setPlayingId(active.id)} />
-                    </span>
-                  </>
-                )
-              ) : (
-                <Image
-                  src={active.image.url}
-                  alt={active.image.alt}
-                  fill
-                  sizes="90vw"
-                  className="object-cover"
-                />
-              )}
+                  </div>
+                );
+              })}
             </div>
-            {next && (
+            {activeIndex < typeItems.length - 1 && (
               <button
                 type="button"
                 aria-label={labels.next}
-                onClick={() => setActiveIndex(activeIndex + 1)}
-                className="relative aspect-[1277/682] w-[88.7%] shrink-0 overflow-hidden bg-black"
-              >
-                <Image
-                  src={next.image.url}
-                  alt=""
-                  fill
-                  sizes="20vw"
-                  className="object-cover object-left"
-                />
-              </button>
+                onClick={() => setSelectedIndex(activeIndex + 1)}
+                className="absolute inset-y-0 right-0 left-[calc(var(--slide-width)+var(--slide-gap))]"
+              />
             )}
           </div>
 
@@ -228,39 +237,40 @@ export function MediaGallery({
                 label={labels.previous}
                 variant="glass"
                 disabled={activeIndex === 0}
-                onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}
+                onClick={() => setSelectedIndex(activeIndex - 1)}
                 className="relative z-10 -mr-5"
               >
                 <Icon name="arrow-back" />
               </RoundButton>
-              <ul className="flex min-w-0 [scrollbar-width:none] gap-1 overflow-x-auto">
-                {typeItems.map((item, index) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActiveIndex(index)}
-                      aria-current={index === activeIndex ? 'true' : undefined}
-                      className={cn(
-                        'relative block size-25 overflow-hidden rounded-md border-2',
-                        index === activeIndex ? 'border-white' : 'border-transparent',
-                      )}
-                    >
-                      <Image
-                        src={item.image.url}
-                        alt={item.image.alt}
-                        fill
-                        sizes="100px"
-                        className="object-cover"
-                      />
-                    </button>
-                  </li>
-                ))}
+              <ul className="flex gap-[2px]">
+                {thumbnails.map((item, offset) => {
+                  const index = thumbnailStart + offset;
+
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedIndex(index)}
+                        aria-current={index === activeIndex ? 'true' : undefined}
+                        className="relative block size-25 overflow-hidden rounded-md aria-current:after:absolute aria-current:after:inset-0 aria-current:after:rounded-[inherit] aria-current:after:border-2 aria-current:after:border-white"
+                      >
+                        <Image
+                          src={item.image.url}
+                          alt={item.image.alt}
+                          fill
+                          sizes="100px"
+                          className="object-cover"
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
               <RoundButton
                 label={labels.next}
                 variant="glass"
                 disabled={activeIndex === typeItems.length - 1}
-                onClick={() => setActiveIndex((index) => Math.min(typeItems.length - 1, index + 1))}
+                onClick={() => setSelectedIndex(activeIndex + 1)}
                 className="relative z-10 -ml-5"
               >
                 <Icon name="arrow-forward" />
