@@ -23,6 +23,10 @@ export async function generateMetadata({
   return {
     title: { default: t('title'), template: `%s — ${t('title')}` },
     description: t('description'),
+    icons: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
   };
 }
 
