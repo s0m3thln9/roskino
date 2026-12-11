@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/shared/lib';
-import { Icon, RoundButton } from '@/shared/ui';
+import { Icon, RichText, RoundButton } from '@/shared/ui';
 import type { NewsQuote } from '../model/schema';
 
 type QuoteSliderProps = {
@@ -76,10 +76,11 @@ export function QuoteSlider({ quotes, labels }: QuoteSliderProps) {
               <li
                 key={quoteIndex}
                 aria-hidden={multiple && quoteIndex !== index ? true : undefined}
+                inert={multiple && quoteIndex !== index}
                 className="flex w-full shrink-0 snap-start flex-col gap-5"
               >
                 <blockquote className="text-2xl leading-10 font-semibold text-red italic md:text-dark-grey">
-                  {quote.text}
+                  <RichText text={quote.text} allowBold={false} />
                 </blockquote>
                 <div className="flex flex-col">
                   <span className="typo-text-5 font-medium md:text-red">{quote.author}</span>

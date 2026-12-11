@@ -164,7 +164,7 @@ const body: Localized<NewsItem['blocks']> = {
     },
     {
       type: 'paragraph',
-      text: 'Участники смогут представить проекты в разработке, заключить соглашения о дистрибуции и найти партнёров для совместного производства. Для аккредитованных гостей доступен личный кабинет My market с каталогом участников и проектов.',
+      text: 'Участники смогут представить проекты в разработке, заключить соглашения о дистрибуции и найти партнёров для совместного производства. Для аккредитованных гостей доступен личный кабинет My market с [каталогом участников](/ru/market/participants) и проектов.',
     },
     {
       type: 'quote',
@@ -209,7 +209,7 @@ const body: Localized<NewsItem['blocks']> = {
     },
     {
       type: 'paragraph',
-      text: 'Participants will be able to present projects in development, sign distribution agreements and find co-production partners. Accredited guests get access to My market with the catalogue of participants and projects.',
+      text: 'Participants will be able to present projects in development, sign distribution agreements and find co-production partners. Accredited guests get access to My market with the [participant directory](/en/market/participants) and project catalogue.',
     },
     {
       type: 'quote',
