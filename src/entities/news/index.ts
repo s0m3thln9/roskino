@@ -1,7 +1,6 @@
 export { getNewsContract, getNewsItemContract, searchNewsContract } from './api/contracts';
 export { newsApi, useSearchNewsQuery } from './api/newsApi';
 export {
-  NEWS_LOCALE,
   NEWS_PAGE_SIZE,
   NEWS_SEARCH_LIMIT,
   newsItemSchema,

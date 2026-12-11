@@ -1,8 +1,8 @@
 'use client';
 
-import { useFormatter } from 'next-intl';
+import { useFormatter, useLocale } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { NEWS_LOCALE, useSearchNewsQuery } from '@/entities/news';
+import { useSearchNewsQuery } from '@/entities/news';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
@@ -30,14 +30,15 @@ export function NewsSearch({
   const rootRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const format = useFormatter();
+  const locale = useLocale();
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(value.trim()), DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [value]);
 
-  const { data } = useSearchNewsQuery({ lang: NEWS_LOCALE, query }, { skip: !query });
-  const items = query && value.trim() ? data?.items : undefined;
+  const { currentData } = useSearchNewsQuery({ lang: locale, query }, { skip: !query });
+  const items = query && value.trim() ? currentData?.items : undefined;
   const expanded = open && items !== undefined;
 
   useEffect(() => {
