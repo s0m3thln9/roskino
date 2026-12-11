@@ -9,7 +9,6 @@ import {
 } from '@/shared/api';
 
 export const NEWS_PAGE_SIZE = 6;
-export const NEWS_LOCALE = 'ru' as const;
 export const NEWS_SEARCH_LIMIT = 10;
 
 export const newsPreviewSchema = z.object({

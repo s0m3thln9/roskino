@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { NEWS_LOCALE, NewsArticle, NewsCard } from '@/entities/news';
+import { NewsArticle, NewsCard } from '@/entities/news';
 import { getNews, getNewsItem } from '@/entities/news/server';
 import { NewsSearch } from '@/features/search-news';
 import { ROUTES } from '@/shared/config';
@@ -29,19 +29,19 @@ export async function NewsPage({ params, searchParams }: NewsPageProps) {
   const page = Math.max(1, Number(pageParam) || 1);
 
   const [list, t, nav, format] = await Promise.all([
-    getNews(NEWS_LOCALE, page),
+    getNews(locale, page),
     getTranslations('News'),
     getTranslations('Navigation'),
     getFormatter({ locale }),
   ]);
 
-  if (page > list.totalPages) notFound();
+  if (page > Math.max(1, list.totalPages)) notFound();
 
   const featured =
-    page === 1 && list.items[0] ? await getNewsItem(NEWS_LOCALE, list.items[0].slug) : null;
+    page === 1 && list.items[0] ? await getNewsItem(locale, list.items[0].slug) : null;
   const formatDate = (iso: string) => format.dateTime(new Date(iso), 'short');
   const cards = featured ? list.items.slice(1) : list.items;
-  const showList = cards.length > 0 || list.totalPages > 1;
+  const showList = list.items.length > 0 || list.totalPages > 1;
 
   return (
     <>
@@ -95,13 +95,15 @@ export async function NewsPage({ params, searchParams }: NewsPageProps) {
                   />
                 </div>
 
-                <ul className="-mx-10 grid gap-3 md:mx-0 md:grid-cols-2 md:gap-5">
-                  {cards.map((item) => (
-                    <li key={item.id} className="contents">
-                      <NewsCard news={item} dateLabel={formatDate(item.publishedAt)} />
-                    </li>
-                  ))}
-                </ul>
+                {cards.length > 0 && (
+                  <ul className="-mx-10 grid gap-3 md:mx-0 md:grid-cols-2 md:gap-5">
+                    {cards.map((item) => (
+                      <li key={item.id} className="contents">
+                        <NewsCard news={item} dateLabel={formatDate(item.publishedAt)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 <Pagination
                   page={list.page}
