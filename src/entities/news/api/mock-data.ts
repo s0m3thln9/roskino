@@ -150,7 +150,7 @@ const body: Localized<NewsItem['blocks']> = {
   ru: [
     {
       type: 'paragraph',
-      text: '**Российский международный кинорынок** — ключевая площадка для презентации российского аудиовизуального контента международным дистрибьюторам. В этом году программа расширена: к показам и презентациям добавились индивидуальные встречи с байерами.',
+      text: '<strong>Российский международный кинорынок</strong> — ключевая площадка для презентации российского аудиовизуального контента международным дистрибьюторам. В этом году программа расширена: к показам и презентациям добавились индивидуальные встречи с байерами.',
     },
     {
       type: 'quote',
@@ -164,7 +164,7 @@ const body: Localized<NewsItem['blocks']> = {
     },
     {
       type: 'paragraph',
-      text: 'Участники смогут представить проекты в разработке, заключить соглашения о дистрибуции и найти партнёров для совместного производства. Для аккредитованных гостей доступен личный кабинет My market с [каталогом участников](/ru/market/participants) и проектов.',
+      text: 'Участники смогут представить проекты в разработке, заключить соглашения о дистрибуции и найти партнёров для совместного производства. Для аккредитованных гостей доступен личный кабинет <em>My market</em> с <a href="/ru/market/participants">каталогом участников</a> и проектов.',
     },
     {
       type: 'quote',
@@ -195,7 +195,7 @@ const body: Localized<NewsItem['blocks']> = {
   en: [
     {
       type: 'paragraph',
-      text: 'The **Russian International Content Market** is the key platform for presenting Russian audiovisual content to international distributors. This year the program is extended: one-to-one meetings with buyers are added to screenings and presentations.',
+      text: 'The <strong>Russian International Content Market</strong> is the key platform for presenting Russian audiovisual content to international distributors. This year the program is extended: one-to-one meetings with buyers are added to screenings and presentations.',
     },
     {
       type: 'quote',
@@ -209,7 +209,7 @@ const body: Localized<NewsItem['blocks']> = {
     },
     {
       type: 'paragraph',
-      text: 'Participants will be able to present projects in development, sign distribution agreements and find co-production partners. Accredited guests get access to My market with the [participant directory](/en/market/participants) and project catalogue.',
+      text: 'Participants will be able to present projects in development, sign distribution agreements and find co-production partners. Accredited guests get access to <em>My market</em> with the <a href="/en/market/participants">participant directory</a> and project catalogue.',
     },
     {
       type: 'quote',

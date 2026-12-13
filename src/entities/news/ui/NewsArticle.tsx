@@ -81,7 +81,7 @@ export function NewsArticle({
                     news.blocks[index - 1]?.type === 'paragraph' && '-mt-7',
                   )}
                 >
-                  <RichText text={block.text} />
+                  <RichText text={block.text} boldClassName="font-semibold text-black" />
                 </p>
               );
             }
@@ -89,10 +89,12 @@ export function NewsArticle({
               return (
                 <section key={index} className="flex flex-col gap-6 text-dark-grey">
                   {block.title && (
-                    <SubHeading className="typo-subtitle text-black">{block.title}</SubHeading>
+                    <SubHeading className="typo-subtitle text-black">
+                      <RichText text={block.title} />
+                    </SubHeading>
                   )}
                   <p className="-mx-10 bg-gradient-news px-10 pt-5 pb-6 typo-text-5 text-black md:mx-0 md:perforated-edge">
-                    <RichText text={block.text} />
+                    <RichText text={block.text} boldClassName="font-semibold text-black" />
                   </p>
                 </section>
               );
@@ -100,7 +102,10 @@ export function NewsArticle({
             return (
               <QuoteSlider
                 key={index}
-                quotes={block.quotes}
+                quotes={block.quotes.map((quote) => ({
+                  ...quote,
+                  text: <RichText text={quote.text} />,
+                }))}
                 labels={{ previous: labels.previous, next: labels.next }}
               />
             );

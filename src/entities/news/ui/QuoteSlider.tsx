@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/shared/lib';
-import { Icon, RichText, RoundButton } from '@/shared/ui';
+import { Icon, RoundButton } from '@/shared/ui';
 import type { NewsQuote } from '../model/schema';
 
 type QuoteSliderProps = {
-  quotes: NewsQuote[];
+  quotes: Array<Omit<NewsQuote, 'text'> & { text: ReactNode }>;
   labels: { previous: string; next: string };
 };
 
@@ -80,7 +80,7 @@ export function QuoteSlider({ quotes, labels }: QuoteSliderProps) {
                 className="flex w-full shrink-0 snap-start flex-col gap-5"
               >
                 <blockquote className="text-2xl leading-10 font-semibold text-red italic md:text-dark-grey">
-                  <RichText text={quote.text} allowBold={false} />
+                  {quote.text}
                 </blockquote>
                 <div className="flex flex-col">
                   <span className="typo-text-5 font-medium md:text-red">{quote.author}</span>
