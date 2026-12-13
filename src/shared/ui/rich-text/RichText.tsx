@@ -1,46 +1,86 @@
-import type { ReactNode } from 'react';
+import { defaultTreeAdapter, parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
+import { createElement, Fragment, type ReactNode } from 'react';
 
-const BOLD = /\*\*(.+?)\*\*/s;
-const LINK = /\[([^\[\]\r\n]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+const LINK_CLASS = 'underline hover:opacity-70';
+const LOCAL_ORIGIN = 'https://local.invalid';
+const INLINE_TAGS = new Set([
+  'b',
+  'code',
+  'del',
+  'em',
+  'i',
+  'ins',
+  'mark',
+  's',
+  'small',
+  'strong',
+  'sub',
+  'sup',
+  'u',
+]);
+const HIDDEN_TAGS = new Set(['script', 'style', 'iframe', 'object', 'template']);
 
 type RichTextProps = {
   text: string;
-  allowBold?: boolean;
+  boldClassName?: string;
 };
 
-function renderLinks(text: string) {
-  const parts: ReactNode[] = [];
-  let end = 0;
+function isAllowedHref(href: string) {
+  if (/^https?:\/\//i.test(href)) return URL.canParse(href);
+  if (href.startsWith('#')) return true;
 
-  for (const match of text.matchAll(LINK)) {
-    const [markup, label, href] = match;
-    const isLocal = href.startsWith('#') || /^\/(?![/\\])/.test(href);
-    const isWebUrl = /^https?:\/\//i.test(href) && URL.canParse(href);
-    if (!isLocal && !isWebUrl) continue;
-
-    parts.push(
-      text.slice(end, match.index),
-      <a key={match.index} href={href} className="underline hover:opacity-70">
-        {label}
-      </a>,
-    );
-    end = match.index + markup.length;
-  }
-
-  parts.push(text.slice(end));
-  return parts;
+  return (
+    /^\/(?![/\\])/.test(href) &&
+    URL.canParse(href, LOCAL_ORIGIN) &&
+    new URL(href, LOCAL_ORIGIN).origin === LOCAL_ORIGIN
+  );
 }
 
-export function RichText({ text, allowBold = true }: RichTextProps) {
-  if (!allowBold) return renderLinks(text);
+function renderInlineNode(
+  node: DefaultTreeAdapterTypes.ChildNode,
+  boldClassName: string | undefined,
+): ReactNode {
+  if (defaultTreeAdapter.isTextNode(node)) {
+    return node.value;
+  }
+  if (
+    !defaultTreeAdapter.isElementNode(node) ||
+    node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+    HIDDEN_TAGS.has(node.tagName)
+  ) {
+    return null;
+  }
 
-  return text.split(BOLD).map((part, index) =>
-    index % 2 === 1 ? (
-      <strong key={index} className="font-semibold text-black">
-        {renderLinks(part)}
-      </strong>
+  const { tagName } = node;
+  if (tagName === 'br') return <br />;
+
+  const children = renderInlineNodes(node.childNodes, boldClassName);
+  if (tagName === 'a') {
+    const href = node.attrs.find((attribute) => attribute.name === 'href')?.value.trim();
+    return href && isAllowedHref(href) ? (
+      <a href={href} className={LINK_CLASS}>
+        {children}
+      </a>
     ) : (
-      renderLinks(part)
-    ),
-  );
+      children
+    );
+  }
+
+  if (!INLINE_TAGS.has(tagName)) return children;
+
+  const className = tagName === 'b' || tagName === 'strong' ? boldClassName : undefined;
+  return createElement(tagName, { className }, children);
+}
+
+function renderInlineNodes(
+  nodes: DefaultTreeAdapterTypes.ChildNode[],
+  boldClassName: string | undefined,
+) {
+  return nodes.map((node, index) => (
+    <Fragment key={index}>{renderInlineNode(node, boldClassName)}</Fragment>
+  ));
+}
+
+export function RichText({ text, boldClassName }: RichTextProps) {
+  return renderInlineNodes(parseFragment(text).childNodes, boldClassName);
 }
