@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { NewsArticle, NewsCard } from '@/entities/news';
 import { getNews, getNewsItem } from '@/entities/news/server';
 import { NewsSearch } from '@/features/search-news';
-import { ROUTES } from '@/shared/config';
+import { NEWS_LIST_ID, ROUTES } from '@/shared/config';
 import { resolveLocale, type LocaleParams } from '@/shared/i18n/server';
 import { Hyphenated, Pagination } from '@/shared/ui';
 import { ArticleGallery } from '@/widgets/article-gallery';
@@ -52,6 +52,11 @@ export async function NewsPage({ params, searchParams }: NewsPageProps) {
             news={featured}
             dateLabel={formatDate(featured.publishedAt)}
             labels={{ previous: t('previous'), next: t('next') }}
+            allNewsSlot={
+              <a href={`#${NEWS_LIST_ID}`} className="typo-link-1 hover:opacity-70">
+                {t('allNews')}
+              </a>
+            }
             gallerySlot={
               featured.photos.length > 0 || featured.videos.length > 0 ? (
                 <ArticleGallery
@@ -77,7 +82,7 @@ export async function NewsPage({ params, searchParams }: NewsPageProps) {
         )}
 
         {showList && (
-          <section className="bg-black pt-10 pb-25 md:py-25 lg:pb-35">
+          <section id={NEWS_LIST_ID} className="bg-black pt-10 pb-25 md:py-25 lg:pb-35">
             <div className="mx-auto flex max-w-page flex-col gap-10 page-gutter max-md:px-10">
               <div className="mx-auto flex w-full max-w-text flex-col gap-10">
                 <div className="relative z-10 flex flex-col gap-6 text-white max-md:mb-5 md:flex-row md:items-start md:justify-between md:gap-10">

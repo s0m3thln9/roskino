@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { NewsArticle } from '@/entities/news';
 import { getNewsItem } from '@/entities/news/server';
-import { ROUTES } from '@/shared/config';
+import { NEWS_LIST_ID, ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { resolveLocale, type LocaleParams } from '@/shared/i18n/server';
 import { Icon, roundButtonVariants } from '@/shared/ui';
@@ -39,6 +39,7 @@ export async function NewsItemPage({ params }: NewsItemPageProps) {
   if (!news) notFound();
 
   const [t, format] = await Promise.all([getTranslations('News'), getFormatter({ locale })]);
+  const newsListHref = `${ROUTES.news}#${NEWS_LIST_ID}`;
 
   return (
     <>
@@ -50,7 +51,7 @@ export async function NewsItemPage({ params }: NewsItemPageProps) {
           labels={{ previous: t('previous'), next: t('next') }}
           backSlot={
             <Link
-              href={ROUTES.news}
+              href={newsListHref}
               aria-label={t('allNews')}
               className={roundButtonVariants({ variant: 'muted' })}
             >
@@ -58,7 +59,7 @@ export async function NewsItemPage({ params }: NewsItemPageProps) {
             </Link>
           }
           allNewsSlot={
-            <Link href={ROUTES.news} className="typo-link-1 hover:opacity-70">
+            <Link href={newsListHref} className="typo-link-1 hover:opacity-70">
               {t('allNews')}
             </Link>
           }
