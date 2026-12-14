@@ -16,6 +16,8 @@ export const ROUTES = {
 
 export const MARKET_PREFIX = ROUTES.market;
 
+export const NEWS_LIST_ID = 'news-list';
+
 export const LOGIN_PARAM = 'login';
 
 export function resolveLoginRedirect(target: string | null | undefined): string {
